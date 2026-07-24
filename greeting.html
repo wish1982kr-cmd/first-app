@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인사말 페이지</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: #1f2937;
+  }
+  .card {
+    background: #fff;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+    width: min(90vw, 380px);
+    text-align: center;
+  }
+  h1 { margin: 0 0 1.5rem; font-size: 1.4rem; }
+  input, button {
+    width: 100%;
+    padding: .75rem 1rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+  }
+  button {
+    margin-top: .75rem;
+    border: none;
+    background: #6366f1;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: #4f46e5; }
+  #greeting {
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #4f46e5;
+    min-height: 1.5em;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>이름을 입력해 주세요</h1>
+    <form id="form">
+      <input id="name" type="text" placeholder="예: 홍길동" autocomplete="off" autofocus>
+      <button type="submit">인사받기</button>
+    </form>
+    <p id="greeting"></p>
+  </div>
+
+<script>
+  const form = document.getElementById('form');
+  const nameInput = document.getElementById('name');
+  const greeting = document.getElementById('greeting');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    greeting.textContent = name
+      ? `안녕하세요, ${name}님! 반갑습니다 👋`
+      : '이름을 입력해 주세요 🙂';
+  });
+</script>
+</body>
+</html>
