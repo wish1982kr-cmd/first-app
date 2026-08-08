@@ -1,0 +1,35 @@
+name: 전기공사 데일리 발송
+
+on:
+  schedule:
+    # 03:00 UTC = 한국시간 낮 12:00
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      lesson_number:
+        description: "특정 회차를 보내려면 번호 입력 (비우면 오늘 회차)"
+        required: false
+        default: ""
+      dry_run:
+        description: "실제로 보내지 않고 로그로만 확인"
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 오늘의 교재 발송
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LESSON_NUMBER: ${{ inputs.lesson_number }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python scripts/send_daily.py
