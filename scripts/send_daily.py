@@ -26,7 +26,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LESSON_DIR = os.path.join(ROOT, "lessons")
 
 # 1회차를 보내는 기준일(한국시간). 이 날짜에 lessons 폴더의 첫 번째 파일이 나갑니다.
-START_DATE = date(2026, 8, 8)
+# 이미 보낸 교재는 lessons/archive/ 로 옮기고, 이 날짜를 새 1편 발송일로 바꿔주세요.
+START_DATE = date(2026, 9, 18)
 
 TELEGRAM_LIMIT = 3500  # 텔레그램 한 통 제한(4096)보다 여유를 둡니다.
 
@@ -53,6 +54,7 @@ def parse_lesson(path):
     return {
         "title": meta.get("title", os.path.basename(path)),
         "category": meta.get("category", "전기공사"),
+        "series": meta.get("series", ""),
         "body": body.strip(),
         "path": path,
     }
@@ -76,7 +78,8 @@ def pick_lesson(lessons, today):
             sys.exit(f"LESSON_NUMBER는 1~{len(lessons)} 사이여야 합니다.")
         return number, lessons[number - 1]
 
-    elapsed = (today - START_DATE).days
+    # 기준일 이전에 실행하면 1편부터 보냅니다.
+    elapsed = max((today - START_DATE).days, 0)
     index = elapsed % len(lessons)
     return index + 1, lessons[index]
 
@@ -110,14 +113,18 @@ def to_telegram_html(text):
 
 
 def build_message(number, total, lesson, today):
+    series = lesson.get("series", "")
+    label = f"전기공사 데일리 · {series}" if series else "전기공사 데일리"
+    scope = series if series else "전체"
+
     header = (
-        f"⚡ <b>전기공사 데일리 제{number}편</b>\n"
+        f"⚡ <b>{html.escape(label)} 제{number}편</b>\n"
         f"{today.strftime('%Y년 %m월 %d일')} · {html.escape(lesson['category'])}\n"
         "──────────\n"
     )
     footer = (
         "\n──────────\n"
-        f"<i>전체 {total}편 중 {number}편 · 궁금한 대목은 그냥 되물어보세요.</i>"
+        f"<i>{html.escape(scope)} {total}편 중 {number}편 · 궁금한 대목은 그냥 되물어보세요.</i>"
     )
     return header + to_telegram_html(lesson["body"]) + footer
 
