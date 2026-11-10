@@ -1,9 +1,10 @@
 name: 전기공사 데일리 발송
 
 on:
-  schedule:
-    # 03:00 UTC = 한국시간 낮 12:00
-    - cron: "0 3 * * *"
+  # 자동 발송 중지: 매일 낮 12시 schedule 예약을 제거했습니다. 재개하려면 아래 주석을 해제하세요.
+  # schedule:
+  #   # 03:00 UTC = 한국시간 낮 12:00
+  #   - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       lesson_number:
